@@ -12,6 +12,15 @@ from tests.cleanup import purge_secret
 from tests.client import authenticate, client, load_env
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--second-check",
+        choices=("api", "cli", "off"),
+        default="api",
+        help="After the UI creates the secret, read it again with the API, the CLI, or not at all.",
+    )
+
+
 def pytest_configure(config):
     if config.getoption("--headed"):
         from tests.highlight import install

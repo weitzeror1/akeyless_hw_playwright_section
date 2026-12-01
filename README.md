@@ -12,6 +12,7 @@ A second test opens the same form and chooses a parent folder the API key is not
 | `tests/pages/` | Page objects. One class per screen |
 | `tests/conftest.py` | Env loading, API login, browser window, video, Allure attachments |
 | `tests/client.py` | API key auth and the Akeyless client used for the second check and the purge |
+| `tests/second_check.py` | Optional API or CLI read of the value created in the UI |
 | `tests/cleanup.py` | `delete_immediately` so a failed UI step cannot leave the secret behind |
 | `tests/highlight.py` | Red box around the locator in use. Installed only for headed runs |
 | `docker-compose.yml` | Headless run in Docker, with Allure results written back to the host |
@@ -21,6 +22,18 @@ Locators use the console `data-test` attributes (`accessId`, `name`, `location`,
 GitHub login is not automated. It needs a person to approve the GitHub session. The suite uses Access ID and Access Key from `.env`.
 
 The secret value is checked, then only its length is written into the Allure report. The access key is never attached.
+
+## Optional second check
+
+The UI test is the main check. After the secret appears in the console, the same test can read the value again. The default is the Python API. The value itself is not written to the report.
+
+```bash
+pytest --second-check=api
+pytest --second-check=cli
+pytest --second-check=off
+```
+
+`cli` runs `akeyless get-secret-value` with the short-lived token from the API login. The access key is not put on the command line. The `akeyless` binary must be on `PATH`. `off` leaves the test as a UI check only. Docker Compose uses the default, which is `api`.
 
 ## Setup
 

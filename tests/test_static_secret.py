@@ -17,6 +17,7 @@ import akeyless
 from tests.pages.create_static_secret_page import CreateStaticSecretPage
 from tests.pages.item_page import ItemPage
 from tests.pages.items_page import ItemsPage
+from tests.second_check import verify_secret_value
 
 
 @allure.feature("Akeyless console")
@@ -24,7 +25,7 @@ from tests.pages.items_page import ItemsPage
 @allure.severity(allure.severity_level.BLOCKER)
 @pytest.mark.ui
 @pytest.mark.parametrize("secret_spec", ["PlaywrightSecret"], indirect=True)
-def test_create_static_secret_then_delete_it(console, secret_spec, api, akeyless_token):
+def test_create_static_secret_then_delete_it(console, secret_spec, api, akeyless_token, pytestconfig):
     items = ItemsPage(console)
     form = CreateStaticSecretPage(console)
     item = ItemPage(console)
@@ -41,15 +42,14 @@ def test_create_static_secret_then_delete_it(console, secret_spec, api, akeyless
         items.expect_secret_listed(secret_spec["name"])
         allure.attach(secret_spec["path"], name="secret path", attachment_type=allure.attachment_type.TEXT)
 
-    with allure.step("Read the new secret through the API"):
-        result = api.get_secret_value(
-            akeyless.GetSecretValue(names=[secret_spec["path"]], token=akeyless_token)
-        )
-        assert result.get(secret_spec["path"]) == secret_spec["value"]
-        allure.attach(
-            f"value length={len(secret_spec['value'])}",
-            name="static secret",
-            attachment_type=allure.attachment_type.TEXT,
+    mode = pytestconfig.getoption("--second-check")
+    with allure.step(f"Second check of the secret value ({mode})"):
+        verify_secret_value(
+            mode,
+            api,
+            akeyless_token,
+            secret_spec["path"],
+            secret_spec["value"],
         )
 
     with allure.step("Delete the secret in the console"):
