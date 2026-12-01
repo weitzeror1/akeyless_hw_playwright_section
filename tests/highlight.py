@@ -54,7 +54,14 @@ def _wrap(method_name: str):
     return wrapped
 
 
+_installed = False
+
+
 def install() -> None:
+    global _installed
+    if _installed:
+        return
+    _installed = True
     for method_name in (
         "click",
         "dblclick",

@@ -75,7 +75,7 @@ source .venv/bin/activate
 pytest --headed
 ```
 
-Record the run as well. Playwright writes WebM. If `ffmpeg` is installed, the suite also writes `video.mp4` next to it and attaches the MP4 to Allure.
+Record the run as well. Playwright writes WebM and attaches that video to Allure. A headed run draws a red box around each locator before the step uses it.
 
 ```bash
 pytest --headed --video=on

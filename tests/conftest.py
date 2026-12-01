@@ -28,33 +28,6 @@ def pytest_configure(config):
         install()
 
 
-def _to_mp4(webm: Path) -> Path | None:
-    mp4 = webm.with_suffix(".mp4")
-    ffmpeg = "/opt/homebrew/bin/ffmpeg"
-    if not Path(ffmpeg).exists():
-        ffmpeg = "ffmpeg"
-    result = subprocess.run(
-        [
-            ffmpeg,
-            "-y",
-            "-i",
-            str(webm),
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-movflags",
-            "+faststart",
-            "-an",
-            str(mp4),
-        ],
-        capture_output=True,
-    )
-    if result.returncode != 0 or not mp4.exists():
-        return None
-    return mp4
-
-
 def _screen_size():
     try:
         raw = subprocess.check_output(
@@ -177,8 +150,4 @@ def pytest_runtest_makereport(item, call):
     video = Path("test-results") / slugify(item.nodeid) / "video.webm"
     if not video.exists():
         return
-    mp4 = _to_mp4(video)
-    if mp4 is None:
-        allure.attach(video.read_bytes(), name="recording", attachment_type=allure.attachment_type.WEBM)
-        return
-    allure.attach(mp4.read_bytes(), name="recording", attachment_type=allure.attachment_type.MP4)
+    allure.attach(video.read_bytes(), name="recording", attachment_type=allure.attachment_type.WEBM)
