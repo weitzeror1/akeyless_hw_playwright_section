@@ -1,0 +1,10 @@
+services:
+  playwright:
+    build: .
+    env_file:
+      - .env
+    shm_size: 2gb
+    volumes:
+      - ./allure-results:/app/allure-results
+      - ./test-results:/app/test-results
+    command: ["pytest"]

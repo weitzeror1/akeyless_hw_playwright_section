@@ -1,0 +1,5 @@
+akeyless
+pytest
+allure-pytest
+pytest-playwright
+python-slugify
